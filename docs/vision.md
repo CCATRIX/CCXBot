@@ -2,7 +2,7 @@
 
 Proyecto personal y experimental (repo público con licencia MIT). Este documento ordena las ideas: qué hace CCXBot, dónde vive cada pieza y en qué orden se construye. **No es una spec**: cada bloque se convierte en una spec propia (`specs/SPEC-NNN-*.md`) cuando le toque, y la spec manda sobre este documento.
 
-Última revisión: 2026-12-06.
+Última revisión: 2026-12-08.
 
 ## Qué es
 
@@ -22,7 +22,7 @@ Un compañero de escritorio sobre la placa Waveshare ESP32-S3-Touch-AMOLED-1.75:
 3. **El backend procesa lo privado y lo que necesita claves** (como los avisos locales de AEMET en la etapa 2). No sabe nada del clima ni de la ubicación. Al dispositivo le llega lo mínimo («Correo de X: asunto»); el contenido se queda en GCP.
 4. **Degradación elegante:** sin internet, CCXBot sigue siendo útil (cara, reloj, pomodoro y el último clima guardado). Sin backend, todo funciona menos los avisos privados.
 5. **Sin secretos en el repo:** credenciales en Secret Manager (backend) o en NVS (dispositivo). Las claves gratuitas de servicios públicos se configuran en el dispositivo, nunca en el código.
-6. **Sin Bluetooth** por ahora: no hace falta para nada de lo previsto y ahorra RAM (decisión del usuario, 2026-12-06). La configuración se hace en la pantalla, en una página web servida por el dispositivo o en remoto.
+6. **Sin Bluetooth** por ahora: no hace falta para nada de lo previsto, y desactivado no reserva memoria para su pila (no se ha medido cuánta) (decisión del usuario, 2026-12-06). La configuración se hace en la pantalla, en una página web servida por el dispositivo o en remoto.
 
 ## Dispositivo: módulos
 
@@ -43,13 +43,13 @@ Comprobados desde el equipo de desarrollo con peticiones reales (coordenadas de 
 
 | Dato | Servicio | Resultado de la comprobación | Veredicto |
 |---|---|---|---|
-| **Pronóstico** | **MET Norway** `api.met.no/weatherapi/locationforecast/2.0/compact` (instituto meteorológico oficial de Noruega) | Responde sin clave para **cualquier punto del mundo**: JSON de ~40 KB (`compact`) o ~62 KB (`complete`), 90 tramos (horarios y luego cada 6 h) y 10 días. Temperatura, humedad, viento, presión, nubes y símbolo del tiempo. Cabecera `Expires` para la caché. Condiciones: **CC BY 4.0** (atribución obligatoria), **User-Agent identificativo** (nombre de la aplicación y forma de contacto; se rechazan los genéricos o aleatorios) y menos de 20 peticiones/s en total | ✅ **Servicio único de pronóstico** (decisión del usuario, 2026-12-06): internacional y sin clave, para que CCXBot funcione en cualquier parte del mundo sin registrarse en nada. El JSON se procesa en PSRAM o en streaming. El contacto del User-Agent será la URL del repo, nunca un correo personal |
-| **Avisos meteorológicos** | **Meteoalarm** (EUMETNET) | Feed Atom/CAP por país, sin clave, para **unos 38 países europeos** (España: ~80 KB, 52 entradas, cada una con su zona). La API JSON (~1,5 MB) no es apta. Licencia CC BY 4.0 enlazada desde la página de feeds | ✅ En Europa. **Fuera de Europa no hay una fuente mundial, oficial y gratuita**: allí CCXBot funciona sin avisos meteorológicos. La pantalla lo indica en lugar de fingir que no hay avisos |
+| **Pronóstico** | **MET Norway** `api.met.no/weatherapi/locationforecast/2.0/compact` (instituto meteorológico oficial de Noruega) | Responde sin clave para **cualquier punto del mundo**: JSON de ~40 KB (`compact`) o ~62 KB (`complete`), 90 tramos (horarios y luego cada 6 h) y unos 9,5 días por delante (MET Norway dice «up to nine days»). Temperatura, humedad, viento, presión, nubes y símbolo del tiempo. Cabecera `Expires` para la caché. Condiciones, según sus condiciones de uso: **CC BY 4.0** (atribución obligatoria), **User-Agent identificativo** (nombre de la aplicación y forma de contacto; se rechazan los genéricos o aleatorios) y menos de 20 peticiones/s en total | ✅ **Servicio único de pronóstico** (decisión del usuario, 2026-12-06): internacional y sin clave, para que CCXBot funcione en cualquier parte del mundo sin registrarse en nada. El JSON se procesa en PSRAM o en streaming. El contacto del User-Agent será la URL del repo, nunca un correo personal |
+| **Avisos meteorológicos** | **Meteoalarm** (EUMETNET) | Feed Atom/CAP por país, sin clave, para **unos 38 países europeos** (España: ~80 KB, 52 entradas, cada una con su zona). La API JSON (~1,5 MB) no es apta. Licencia CC BY 4.0 enlazada desde la página de feeds | ✅ En Europa. **Fuera de Europa no hemos encontrado una fuente mundial, oficial y gratuita**: allí CCXBot funciona sin avisos meteorológicos. La pantalla lo indica en lugar de fingir que no hay avisos |
 | Descartado: AEMET OpenData | Agencia Estatal de Meteorología | API leída el 2026-12-06: pronóstico por municipio y avisos, **solo de España** (no hay pronóstico mundial en la API). Clave gratuita que **caduca a los 3 meses** | ➡️ **Etapa 2, en el backend** (decisión del usuario, 2026-12-06): el backend consulta los avisos y alertas locales de AEMET y los envía al dispositivo como notificaciones. La clave vive en Secret Manager y se renueva allí, sin tocar el dispositivo. El flujo normal del dispositivo sigue con fuentes internacionales |
-| Calidad del aire | **Copernicus CAMS** (UE) | El acceso oficial (ADS) exige cuenta, clave y descarga de ficheros GRIB/NetCDF con un cliente Python. No hay una consulta JSON ligera por punto. El servicio de calidad del aire de MET Norway solo cubre Noruega | ❌ **No apto para el dispositivo.** Opciones: prescindir, o que lo resuma el backend (pero el backend es solo para lo privado). Por decidir |
-| Hora | NTP: **`pool.ntp.org`** (mundial) por defecto; servidor configurable | El ROA (`hora.roa.es`, estrato 1, hora legal en España) y `es.pool.ntp.org` responden. Para uso mundial, el pool global por defecto, y cada uno puede poner el oficial de su país | ✅ El RTC mantiene la hora sin red |
+| Calidad del aire | **Copernicus CAMS** (UE) | El acceso oficial (ADS) exige cuenta, clave y descarga de ficheros GRIB/NetCDF con un cliente Python. No hay una consulta JSON ligera por punto. El servicio de calidad del aire de MET Norway (`airqualityforecast`) solo cubre Noruega, según su catálogo | ❌ **No apto para el dispositivo.** Opciones: prescindir, o que lo resuma el backend (pero el backend es solo para lo privado). Por decidir |
+| Hora | NTP: **`pool.ntp.org`** (mundial) por defecto; servidor configurable | El ROA (`hora.roa.es`, estrato 1 según su respuesta NTP; custodia la hora legal en España) y `es.pool.ntp.org` responden. Para uso mundial, el pool global por defecto, y cada uno puede poner el oficial de su país | ✅ El RTC mantiene la hora sin red |
 | Amanecer, anochecer y fase lunar | **Cálculo local** | MET Norway también tiene una API oficial de sol y luna (`sunrise/3.0`, ~0,5 KB) | ✅ Cálculo local; la API de MET Norway como alternativa |
-| Radar de lluvia | Aplazado | — | Es la parte más pesada de weather (mapas, memoria, caché en flash). Solo si de verdad aporta |
+| Radar de lluvia | Aplazado | — | Necesita descargar y dibujar mapas, como hace weather; su coste en memoria no se ha evaluado. Solo si de verdad aporta |
 
 El orden de preferencia: **internacional**, oficial, público, gratuito y sin clave, para que cualquiera pueda usar CCXBot en cualquier parte del mundo sin registrarse en ningún servicio.
 
@@ -58,7 +58,7 @@ El orden de preferencia: **internacional**, oficial, público, gratuito y sin cl
 | Pieza | Función | Servicio |
 |---|---|---|
 | API del dispositivo | Entregar los avisos pendientes y recibir «visto»; configuración remota | Cloud Run |
-| Canal de avisos | Notificación inmediata al dispositivo | Por decidir en su spec. Opción recomendada: conexión persistente (WebSocket/SSE) con Cloud Run más una consulta periódica de respaldo. Google cerró IoT Core (MQTT) en 2023 |
+| Canal de avisos | Notificación inmediata al dispositivo | Por decidir en su spec. Opción recomendada: conexión persistente (WebSocket/SSE) con Cloud Run más una consulta periódica de respaldo. Google retiró Cloud IoT Core (MQTT) el 16 de agosto de 2023, según su documentación |
 | Avisos locales | Consultar los avisos de AEMET de la ubicación y enviarlos como notificaciones, con el identificador CAP como identificador externo (así un aviso renovado actualiza la notificación en lugar de duplicarla). Si el dispositivo también recibe Meteoalarm, se evita el aviso doble: el mismo aviso español llega por las dos vías | Cloud Scheduler + Cloud Run + AEMET OpenData |
 | Correo | Leer Gmail y decidir qué es importante (remitentes, etiquetas o clasificación con IA) | Cloud Run + Gmail API |
 | Calendario | Avisar antes de cada evento | Cloud Scheduler + Calendar API |
@@ -81,7 +81,7 @@ De **esp32-s3-weather** (MIT), adaptado y sin depender de espforge:
 - heap de LVGL en PSRAM;
 - y las lecciones de su `CLAUDE.md`, como el táctil CST9217 o la memoria TLS.
 
-Del **firmware original** de la placa: solo la idea de las expresiones y sus transiciones. Sus imágenes y sonidos no se usan (otro autor, sin licencia). Ver `docs/referencias.md`.
+Del **firmware original** de la placa: solo la idea de las expresiones y sus transiciones. Sus imágenes y sonidos no se usan (autor desconocido y sin licencia conocida: solo tenemos el binario). Ver `docs/referencias.md`.
 
 ## Fases
 
@@ -101,7 +101,7 @@ El proyecto se hace en **dos etapas** (decisión del usuario, 2026-12-06). La et
 **Preparado para la etapa 2, sin construirla.** La etapa 1 deja los puntos de enganche, pero no contiene código ni configuración del backend:
 - **Centro de notificaciones genérico:** cada notificación tiene identificador, origen, prioridad, texto, caducidad y estado. En la etapa 1 la alimentan fuentes locales (avisos de Meteoalarm, fin de pomodoro, batería baja). En la etapa 2 se añade el origen «backend» sin cambiar la pantalla ni la cara.
 - **Reacciones de la cara a los avisos** por prioridad, no por origen.
-- **Ajustes y red** pensados para una conexión más: la de la etapa 2 se añadirá con su propia spec. Se mide desde ya la RAM libre con WiFi y TLS, porque cada conexión HTTPS consume unos 40 KB de RAM interna.
+- **Ajustes y red** pensados para una conexión más: la de la etapa 2 se añadirá con su propia spec. Se mide desde ya la RAM libre con WiFi y TLS, porque cada conexión HTTPS consume RAM interna: medido en la SPEC-006, el handshake toma unos 33 KB durante un instante, aun con TLS en PSRAM.
 
 ### Etapa 2: backend privado en Google Cloud
 
@@ -119,7 +119,7 @@ El proyecto se hace en **dos etapas** (decisión del usuario, 2026-12-06). La et
 | 2026-12-06 | Nombre: CCXBot | ADR-004 |
 | 2026-12-06 | Paleta naranja sobre negro, fondo negro siempre | SPEC-002 |
 | 2026-12-06 | Expresiones del firmware original, rediseñadas; sonido nuevo | `docs/pendientes.md` |
-| 2026-12-06 | Proyecto personal y experimental, repo público con licencia MIT (por ahora privado) | `LICENSE`, `README.md` |
+| 2026-12-06 | Proyecto personal y experimental, repo público con licencia MIT (público desde el 2026-12-08) | `LICENSE`, `README.md` |
 | 2026-12-06 | Sin Bluetooth | Este documento |
 | 2026-12-06 | Una sola ubicación para el clima | Este documento |
 | 2026-12-06 | Sin asistente de voz por ahora | Este documento |

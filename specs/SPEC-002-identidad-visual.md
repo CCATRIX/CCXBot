@@ -7,11 +7,11 @@ Implementación: `main/theme.h` (constantes de color)
 
 - CCXBot necesita una paleta propia, cerrada y con contraste comprobado: naranja como color principal, azul noche para las superficies y tonos de estado. Todo cumple **WCAG 2.1 AA**, es decir, contraste ≥ 4,5:1 en texto normal y ≥ 3:1 en texto grande y en elementos gráficos.
 - CCXBot es una **pantalla AMOLED redonda** cuyo uso principal es una cara con ojos, como el firmware original de la placa (ver `docs/diario.md`):
-  - en AMOLED, un píxel negro está apagado: no consume y da el máximo contraste;
-  - un fondo claro consumiría mucho y deslumbraría en un objeto de escritorio.
+  - en AMOLED, un píxel negro está apagado: casi no consume y da el máximo contraste (no lo hemos medido);
+  - un fondo claro consumiría más y deslumbraría en un objeto de escritorio.
 
   Por eso la paleta es **sobre oscuro**, y los contrastes se calculan sobre los fondos de CCXBot.
-- **Referencia del firmware original**: ojos de un solo color cálido (naranja/ámbar) sobre negro. Las expresiones de CCXBot recrean ese estilo (SPEC-004), y el naranja principal #F28C28 es casi el mismo tono que los ojos originales.
+- **Referencia del firmware original**: ojos de un solo color cálido (naranja/ámbar) sobre negro. Las expresiones de CCXBot recrean ese estilo (SPEC-004), y el naranja principal #F28C28 se eligió parecido, a ojo, al tono de los ojos originales (no se midió el color del firmware original).
 - **Formato del panel:** el CO5300 trabaja en RGB565 (16 bits). LVGL recibe el color en hexadecimal de 24 bits (`lv_color_hex`) y lo cuantiza, así que la tabla da también el valor RGB565 resultante.
 
 ## Requisitos
@@ -49,6 +49,8 @@ Implementación: `main/theme.h` (constantes de color)
 | Éxito | green-600 | #1C9468 | 0x1CAD | #18956A |
 | Aviso | amber-600 | #B7791F | 0xB3C3 | #B47918 |
 | Error | red-600 | #C2412D | 0xC205 | #C54029 |
+
+«Hex tras cuantizar» expande el RGB565 truncando (`v × 255 / 31` sin redondear). Con otro método de expansión puede variar ±1 por canal. Los valores RGB565 y los contrastes se recalcularon el 2026-12-08 y coinciden.
 
 ## Contraste (WCAG 2.1, calculado el 2026-12-06)
 

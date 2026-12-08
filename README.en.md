@@ -43,7 +43,7 @@ After 60 s without touching the screen, it goes back to the face.
 | `bored` | After 5 min without interaction |
 | `sleepy` | After 15 min without interaction, with the brightness lowered |
 
-The eyes follow the tilt of the board. A colored dot at the top shows there are unread notifications. No pixel stays lit and still for more than a minute, to protect the AMOLED.
+The eyes follow the tilt of the board. A colored dot at the top shows there are unread notifications. To protect the AMOLED, the face never stays still: the eyes blink and move, and the whole face shifts a few pixels every 2 min (this is in the spec; how long each pixel stays lit has not been measured).
 
 ## Presence and night mode
 
@@ -113,19 +113,19 @@ Everything CCXBot does comes from what this board already has. The only addition
 |---|---|---|
 | SoC | ESP32-S3R8: dual core at 240 MHz, Wi-Fi and BLE, **8 MB PSRAM** | The whole firmware. PSRAM holds the LVGL memory and the weather downloads |
 | Flash | 16 MB | Firmware, settings, saved notifications and the weather cache |
-| Display | 1.75" 466×466 AMOLED, CO5300 over QSPI | The screens and the face. True AMOLED black costs nothing, so the face is orange on black |
+| Display | 1.75" 466×466 AMOLED, CO5300 over QSPI | The screens and the face. On an AMOLED, black is a pixel turned off, so the face is orange on black |
 | Touch | CST9217 | Navigating, waking up and making the face react |
 | IMU | QMI8658 | The eyes follow the tilt, shaking makes the face dizzy, and moving the board wakes it |
 | Microphones | ES7210 (two microphones) | Waking up by voice. Only the level is measured |
 | Audio | ES8311 and amplifier | Notification and pomodoro tones and the dizzy sound, all generated in firmware |
 | RTC | PCF85063 | Keeps the time without a network |
-| PMU | AXP2101 | Optional LiPo battery: charging, level and low-battery warning |
+| PMU | AXP2101 | Optional LiPo battery: charging, level and low-battery warning (not yet tested with a battery) |
 | microSD | SDMMC | Not used yet |
 | USB-C | Native USB | Flashing and the console |
 
 ### Body or case
 
-The board can use the Waveshare case or sit inside a 3D-printed body. 3D-printing marketplaces such as MakerWorld, Printables, Thingiverse or Cults3D offer several options for this board, both free and paid.
+The board can use the Waveshare case or sit inside a 3D-printed body. 3D models can be found on marketplaces such as MakerWorld, Printables, Thingiverse or Cults3D.
 
 More details:
 - [`docs/hardware.md`](docs/hardware.md): pins, I2C addresses and quirks found during development (in Spanish).

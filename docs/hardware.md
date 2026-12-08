@@ -84,21 +84,21 @@ MCLK 42 · BCLK 9 · WS 45 · DOUT 8 · DIN 10. El perfil de voz del BSP es de 2
 
 ## Peculiaridades conocidas (no repetir errores)
 
-1. **Coordenadas pares en el CO5300:** cada flush debe empezar en coordenada par y terminar en impar. El BSP lo resuelve con un callback *rounder*; si el driver es propio, hay que replicarlo.
-2. **Gap de columna 6:** `esp_lcd_panel_set_gap(panel, 0x06, 0)`. Sin él, la imagen sale desplazada.
+1. **Coordenadas pares en el CO5300:** cada flush debe empezar en coordenada par y terminar en impar, según las referencias. El BSP lo resuelve con un callback *rounder* (`rounder_event_cb`); si el driver es propio, hay que replicarlo.
+2. **Gap de columna 6:** el BSP llama a `esp_lcd_panel_set_gap(panel, 0x06, 0)`. Según las referencias, sin él la imagen sale desplazada; no lo hemos probado sin él en la orientación de fábrica.
 3. **Brillo:** `bsp_display_brightness_set(0..100)` (comando `0x51`). No hay PWM.
-4. **AXP2101 sin termistor:** hay que llamar a `disableTSPinMeasure()`, porque si no la carga falla (`examples/esp-idf/01_AXP2101/main/port_axp2101.cpp`).
-5. **El BSP no cubre el IMU, los botones ni la PMU:** `BSP_CAPS_IMU=0` y `BSP_CAPS_BUTTONS=0`. El IMU va con `waveshare/qmi8658` y la PMU con XPowersLib.
+4. **AXP2101 sin termistor:** hay que llamar a `disableTSPinMeasure()`. Según el comentario de Waveshare en `examples/esp-idf/01_AXP2101/main/port_axp2101.cpp`, si no, la carga es anómala («abnormal charging»). No lo hemos comprobado: aún no hay batería.
+5. **El BSP no cubre el IMU, los botones ni la PMU:** `BSP_CAPS_IMU=0` y `BSP_CAPS_BUTTONS=0` (comprobado en su cabecera). El IMU y la PMU van con drivers mínimos propios (ADR-007 y ADR-003).
 6. **GPIO46 (amplificador):** no tocarlo a mano, porque lo gestiona el ciclo de vida de los códecs del BSP. Solo un dueño del audio a la vez.
 7. **LVGL no es thread-safe:** toda llamada fuera de su task va con el lock (`bsp_display_lock()`/`bsp_display_unlock()`).
 8. **Reloj I2C a 0 Hz:** algunas macros de `esp_lcd_touch` dejan `scl_speed_hz=0` con `i2c_master`. robot-face lo parchea a mano. Hay que comprobarlo si se crea el táctil fuera del BSP.
-9. **Errores en el `pin_config.h` de Arduino del repo oficial:** `I2S_MCK_IO 16` es incorrecto (MCLK es el 42) y DIN y DOUT aparecen con los nombres al revés. No usarlo como fuente.
-10. **`01_AXP2101/sdkconfig.defaults` roto:** sus `PMU_I2C_SCL 7` y `SDA 8` no llevan `=`, se ignoran y valen los valores por defecto (14/15).
-11. **"Detected size(16384k) smaller…":** significa que la imagen no corresponde a la flash de 16 MB. Hay que revisar `CONFIG_ESPTOOLPY_FLASHSIZE`.
+9. **Cuidado con el `pin_config.h` de Arduino del repo oficial:** tiene dos bloques de pines I2S. El primero define `I2S_MCK_IO 16`, pero MCLK es el 42; ningún ejemplo usa esa definición. En el segundo, `DOPIN` y `DIPIN` tienen los nombres cruzados (`DOPIN 10`, `DIPIN 8`), y `08_ES8311.ino` los pasa también cruzados a `setPins`, así que el ejemplo funciona. Son nombres confusos y una definición sin usar, no fallos de los ejemplos. La fuente de los pines es el BSP y el esquemático.
+10. **`01_AXP2101/sdkconfig.defaults` mal escrito:** sus `CONFIG_PMU_I2C_SCL 7` y `CONFIG_PMU_I2C_SDA 8` no llevan `=`, así que no se aplican y quedan los valores por defecto de su `Kconfig` (14 y 15), que son los correctos.
+11. **"Detected size(16384k) smaller…":** según `docs/troubleshooting.md` del repo oficial, la imagen se compiló para una flash mayor que la de 16 MB. Hay que revisar `CONFIG_ESPTOOLPY_FLASHSIZE`.
 12. **`bsp_display_lock(0)` no espera:** en `esp_lvgl_adapter`, 0 = sin espera; solo un negativo espera siempre. Se usa `CCX_DISPLAY_LOCK_WAIT_FOREVER` y se comprueba el retorno. Sin eso, la interfaz choca con la tarea de LVGL y salta el watchdog (incidente del 2026-12-06).
-13. **serverMonitor usa RST = GPIO2** para la pantalla. Es incorrecto en esta placa (es SD CLK); el bueno es el 39.
+13. **serverMonitor usa RST = GPIO2** para la pantalla. No coincide con esta placa: según el esquemático, el GPIO2 es SD CLK y el reset de la pantalla es el 39.
 
-## Consumo (datasheet ESP32-S3)
+## Consumo (datasheet ESP32-S3 v2.2, tabla de modos de bajo consumo)
 
 - Light-sleep: unos 240 µA, más unos 140 µA de la PSRAM octal.
 - Deep-sleep: 7–8 µA (18 µA con el ULP activo).

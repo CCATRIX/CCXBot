@@ -21,4 +21,4 @@ Principios que cumple toda spec, todo módulo y toda persona o agente que toque 
 
 ## Pendientes
 
-- Aprobación del usuario.
+- Ninguno: aprobada el 2026-12-06.

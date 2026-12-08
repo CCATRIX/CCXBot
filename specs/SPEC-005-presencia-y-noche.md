@@ -134,7 +134,7 @@ Implementación: `components/presence` (lógica pura: nivel de sonido, ruido de 
 
 Estado: **aprobada** («sí, haz la opción 2 e impleméntala»).
 
-- **Motivo:** con la tele puesta, la pantalla no se apagaba nunca. En los 25 min de un pomodoro hubo 219 detecciones de sonido sostenido, entre −60 y −27 dBFS, con el fondo en unos −70. Por nivel, la tele y la voz no se distinguen, así que subir el margen solo lo arreglaba en parte.
+- **Motivo:** con la tele puesta, la pantalla no se apagaba nunca. En los 25 min de un pomodoro hubo 219 detecciones de sonido sostenido, entre −60 y −27 dBFS, con el fondo en unos −70. En nuestras medidas, los niveles de la tele y de la voz se solapan, así que subir el margen solo lo arreglaba en parte.
 - **REQ-PRE-04b:** el sonido sostenido solo cuenta como presencia con la **pantalla apagada**: la enciende, como hasta ahora (REQ-PRE-03).
   - Con la pantalla encendida, incluido el reposo `sleepy` a brillo bajo, el sonido no reinicia la cuenta de inactividad ni saca a la cara de `sleepy`. Para eso están el toque, el movimiento, el botón y las notificaciones.
   - El fondo y el medidor siguen funcionando igual, y `presence` sigue contando las detecciones.

@@ -19,7 +19,7 @@
 - [x] Variante: **sin GNSS** (ni antena ni LC76G en la etiqueta) y con carcasa, así que es probablemente la **-B (31262)**. Leído con `esptool` el 2026-12-06: ESP32-S3 (QFN56) rev v0.2, PSRAM de 8 MB integrada, flash de 16 MB (fabricante 0x20, dispositivo 0x4018). El escaneo I2C esperado son las 7 direcciones sin 0x50/0x54.
 - [x] Batería: **no conectada** (el conector BAT está libre; el SPK tiene altavoz, confirmado por el usuario el 2026-12-06). AC-BAS-08 se verifica solo con VBUS hasta que se conecte una LiPo.
 - [x] Copia de la flash original (no es la de fábrica): `privado/backups/flash-inicial-2026-12-06.bin` (ver diario).
-- [x] XPowersLib no está publicada en el Registry, así que se usa un driver mínimo propio (ADR-003, aprobada por el usuario el 2026-12-06).
+- [x] En el Registry no hay una versión publicada y mantenida de XPowersLib (solo una subida de terceros sin versiones), así que se usa un driver mínimo propio (ADR-003, aprobada por el usuario el 2026-12-06).
 - [x] **Funcionalidades del producto:** ordenadas en `docs/vision.md` (2026-12-06). Cada una tendrá su spec y su área de IDs.
 
 ## Plan
@@ -35,21 +35,23 @@ Ver `docs/vision.md`: etapa 1 (fases 0–5, sin backend) y después etapa 2 (bac
 
 - [x] SPEC-005 Presencia, apagado por inactividad y modo noche: **aprobada e implementada (2026-12-07)**, `specs/SPEC-005-presencia-y-noche.md`.
 - [x] Cara y expresiones: **SPEC-004 aprobada (2026-12-07)**. No se copian las imágenes ni los sonidos del firmware original; las expresiones se rediseñan y el sonido de mareo se genera en el firmware.
-- [x] Licencia: MIT (2026-12-06). El repo sigue privado hasta que el usuario decida publicarlo.
+- [x] Licencia: MIT (2026-12-06). Repo público desde el 2026-12-08 (`CCATRIX/CCXBot`, solo releases).
 
 ## Nombre (ADR-004: CCXBot)
 
 - [x] Repo renombrado en GitHub a `CCATRIX/CCXBot` por el usuario (2026-12-08); remoto local, User-Agent del clima, README y CLAUDE.md actualizados.
 - [ ] Renombrar la carpeta local `nexo` → `ccxbot`.
-- [x] Dos repos (2026-12-08): `CCATRIX/CCXBot` empieza en un único commit limpio para publicarlo, y `CCATRIX/CCXBot-dev` (privado) guarda el historial completo. Hacer público `CCXBot` lo decide el usuario.
+- [x] Dos repos (2026-12-08): el desarrollo va a `CCATRIX/CCXBot-dev` (privado, historial completo) y `CCATRIX/CCXBot` (público desde el 2026-12-08) solo recibe releases, un único commit por release (procedimiento en `CLAUDE.md`, «Repos y releases»).
+- [ ] Release **v0.2.1** (2026-12-08, solo documentación: revisión de afirmaciones): PR y release en preparación.
+- [x] Release **v0.2.0** publicado en `CCATRIX/CCXBot` (2026-12-08): imagen completa, zip por partes, licencias y sumas SHA-256. Reglas de la rama `main` del público y topics puestos.
 - [x] Firmware: `project(ccxbot)` y texto «CCXBot» en pantalla (REQ-SIS-01). Comentarios y documentos renombrados a CCXBot el 2026-12-08; `nexo` queda solo en lo histórico (la carpeta local sigue siendo `nexo`).
 - [ ] Palabra de activación por voz (apodo corto), en la spec del asistente.
 
 ## Ideas para más adelante (sin spec todavía)
 
 - `tools/trazabilidad.py`: cruzar los REQ de las specs con las citas en el código y la configuración (deriva).
-- Harness por consola serie para verificar los AC en la placa (inspirado en `esp32-s3-weather/tools/harness`).
-- Tests en host para la lógica pura (`tests/host/`).
+- Harness automático por consola serie para verificar los AC en la placa (inspirado en `esp32-s3-weather/tools/harness`). Hoy hay consola de pruebas (`main/console.c`), pero no un harness que la recorra solo.
+- [x] Tests en host para la lógica pura (`tests/host/`): hechos desde la SPEC-003.
 - Aprovisionamiento Wi-Fi y OTA con rollback (diseño de referencia en weather).
 - **Conversación por voz** con Claude o con los modelos de Google (idea del usuario, 2026-12-07; ahora no se hará). Referencia: `deskbot` (detección local de voz, conexión solo cuando se habla, cancelación de eco con MIC3). Requiere decidir sobre privacidad, porque el audio saldría de la placa (hoy REQ-PRE-05 lo prohíbe), y sobre el coste.
 - **Notificaciones desde fuera** (móvil o scripts): ntfy.sh cuesta 5 USD/mes en su plan básico (usuario, 2026-12-07); alternativa: ntfy propio en el backend de la etapa 2.

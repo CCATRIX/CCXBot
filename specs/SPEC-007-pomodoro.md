@@ -6,7 +6,7 @@ Implementación prevista: `components/pomodoro` (lógica pura: fases, tiempos, p
 ## Contexto
 
 - Es la **fase 3 («Local útil»)** de `docs/vision.md`: «trabajo, descanso corto y largo, y ciclos configurables. La cara acompaña cada fase y suena al cambiar». Funciona sin internet (principio de degradación elegante).
-- **La técnica Pomodoro** (Francesco Cirillo):
+- **La técnica Pomodoro** (Francesco Cirillo), según su descripción habitual (Wikipedia y guías divulgativas, consultadas el 2026-12-08; la duración del descanso largo varía entre fuentes):
   - se trabaja en una sola tarea durante un bloque fijo (25 min), el «pomodoro»;
   - después hay un descanso corto (5 min);
   - cada 4 pomodoros, un descanso largo (15–30 min);

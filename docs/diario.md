@@ -2,6 +2,82 @@
 
 Registro de lo que se hizo, cuándo, en qué entorno o placa y con qué resultado. Las entradas más recientes van arriba.
 
+## 2026-12-08 · Release v0.2.1 (solo documentación)
+
+- Pedido por el usuario para llevar al repo público la revisión de afirmaciones del mismo día: README y documentación corregidos.
+- `PROJECT_VER` 0.2.0 → 0.2.1. El firmware no cambia de funcionalidad: solo cambia el número de versión.
+- Procedimiento de `CLAUDE.md`, «Repos y releases»: commit único con `commit-tree`, rama `release/v0.2.1`, PR al `main` público, compilación desde un clon limpio y release con los paquetes.
+
+## 2026-12-08 · Revisión de afirmaciones sin comprobar
+
+- A petición del usuario se revisaron la documentación y el borrador del artículo, buscando afirmaciones no comprobadas:
+  - **Comprobado y se mantiene:** las licencias de las referencias (deskbot Apache-2.0, esp32-s3-weather MIT, el repo y el BSP de Waveshare Apache-2.0, y robot-face y serverMonitor sin licencia); LVGL 8.4 en los ejemplos de Arduino; el comentario de Arduino_GFX «CO5300 does not support rotation»; y que Easy Connect necesita Android 10 o superior (documentación de Android).
+  - **Matizado:**
+    - la CI de Waveshare compila los ejemplos con ESP-IDF v5.5.5 y v6.0.2, pero no los «valida» en placa (ADR-001);
+    - la causa del `DMA TX underflow` queda como hipótesis (ADR-006);
+    - lo del `disableTSPinMeasure()` del AXP2101 se atribuye al comentario de Waveshare y queda sin comprobar, porque no hay batería (`hardware.md` y `CLAUDE.md`);
+    - el reset de serverMonitor «no coincide» con el esquemático, en lugar de ser «incorrecto».
+- **README y specs** (segunda pasada):
+  - **comprobado:**
+    - el estrato 1 de los servidores NTP del ROA, consultado de nuevo;
+    - los contrastes de la SPEC-002, recalculados (4,09, 9,22 y 15,98);
+    - la v5.5.4 del firmware de fábrica, según el README de Waveshare;
+  - **matizado:**
+    - «el negro de la AMOLED no gasta» pasa a «el negro es el píxel apagado» en los dos README;
+    - «valida» pasa a «compila» y XPowersLib pasa a «sin versión publicada y mantenida» en la SPEC-001;
+    - Easy Connect, con su fuente, en la SPEC-003;
+    - en la SPEC-004, el firmware original pasa a ser «de autor desconocido y sin licencia conocida», y la franja verde queda sin causa aislada, con la cita de Arduino_GFX.
+
+- **Revisión completa** (tercera pasada, a petición del usuario): `vision.md`, `referencias.md`, `hardware.md`, `metodologia-sdd.md`, `pendientes.md`, todas las ADR, todas las specs, `CLAUDE.md`, los README y este diario.
+  - **Comprobado y se mantiene:**
+    - con fuentes o en el código: la licencia y los números de deskbot, los de weather y robot-face, las 13 apps de Brookesia, el SHA-256 del esquemático, la versión 2.2 del datasheet, los consumos en reposo, los registros del QMI8658 y el AXP2101, y el comando 0x3A en el init del BSP;
+    - las condiciones de MET Norway (`TermsOfService` y `HowTO`);
+    - que Google retiró Cloud IoT Core el 2023-08-16;
+    - que `airqualityforecast` solo cubre Noruega;
+    - las placas hermanas de waveshareteam (la 1.43 es de 466×466);
+    - todos los contrastes y RGB565 de la SPEC-002, recalculados.
+  - **Corregido:**
+    - el pronóstico llega a unos 9,5 días y no a 10;
+    - weather iba a ~10 fps y no a 10–15;
+    - la zona horaria de deskbot es UTC+9 (no consta que sea Corea);
+    - serverMonitor lleva credenciales de ejemplo;
+    - del firmware original: no hay rastro de SquareLine ni de un logo «Creative Chance» en el binario, y sus 3 sonidos son WAV (`robot-noises…mp3` es solo el nombre de origen en sus metadatos);
+    - la variante -B es probable, no confirmada;
+    - el consumo del negro de la AMOLED no se ha medido;
+    - el tono naranja se eligió a ojo;
+    - la protección AMOLED está en la spec, sin medir;
+    - la batería está sin probar;
+    - el coste de memoria de Bluetooth no se ha medido;
+    - «no hemos encontrado» fuentes de avisos fuera de Europa;
+    - las explicaciones sin aislar quedan como hipótesis: el `DMA TX underflow`, la RAM fija tras el giro (también en la entrada «SPEC-004 enmiendas 1 y 2» de este diario) y la primera lectura de VSYS a 0 mV;
+    - datos desactualizados: el repo ya es público, son 5 referencias, el IMU y la PMU usan drivers propios, los tests en host están hechos y la SPEC-000 está aprobada.
+
+## 2026-12-08 · Corrección sobre el `pin_config.h` de Arduino
+
+- Revisado al preparar un artículo: el `pin_config.h` de los ejemplos de Arduino del repo oficial no tiene errores que afecten a los ejemplos. La definición `I2S_MCK_IO 16` no se usa, y los nombres cruzados de `DOPIN`/`DIPIN` se pasan también cruzados a `setPins` en `08_ES8311.ino`, así que el audio funciona.
+- Corregidos `docs/hardware.md` (punto 9) y ADR-001: ya no se presenta como un motivo para descartar Arduino.
+
+## 2026-12-08 · Repo público, release v0.2.0 y flujo de releases
+
+- **Dos repos** (decisión del usuario): el repo con historial se renombró a `CCATRIX/CCXBot-dev` (privado), y `CCATRIX/CCXBot` se creó de nuevo con un único commit del estado actual. Así el historial no se publica: tenía datos que no debían publicarse (metadatos de fotos y referencias privadas). El autor de los commits pasa a ser el correo noreply de GitHub.
+- **Auditoría antes de publicar:**
+  - sin secretos, correos ni MAC, ni en el árbol ni en los binarios;
+  - imágenes sin EXIF;
+  - nada de `privado/`, fotos personales ni referencias;
+  - licencias de terceros en orden.
+- **Público** desde el 2026-12-08, con topics (`esp32-s3`, `esp-idf`, `lvgl`, `amoled`, `waveshare`, `desk-robot`, `firmware`, `pomodoro`, `weather`, `robot-face`).
+- **Reglas de `main` en el público** (el usuario eligió «con pull requests»):
+  - un ruleset sin excepciones: no se puede borrar, no admite push forzado e historial lineal;
+  - otro que exige PR con una aprobación y conversaciones resueltas, que el administrador puede saltarse;
+  - merge solo por squash o rebase, y la rama se borra al hacer el merge.
+- **Release v0.2.0:** compilado desde un clon limpio del repo público (commit `351ac7d`). No hay rutas ni datos personales en los binarios. Incluye:
+  - `ccxbot-v0.2.0-full.bin`, la imagen en `0x0` para la primera instalación;
+  - `ccxbot-v0.2.0.zip`, las partes con `flash_args` para actualizar, instrucciones en español e inglés y las licencias de terceros;
+  - `SHA256SUMS.txt`.
+
+  La imagen completa rellena con `0xFF` la zona NVS, así que borra los ajustes; por partes se conservan. Se comprobó byte a byte.
+- **Flujo a partir de ahora:** todo el desarrollo va a `CCXBot-dev`. El público solo se actualiza al publicar un release, con un único commit encima del anterior (procedimiento en `CLAUDE.md`, «Repos y releases»). En local, `main` sigue a `CCXBot-dev` (`origin`) y la rama `publico` sigue a `CCXBot` (`publico`).
+
 ## 2026-12-08 · SPEC-005 enmienda 2: de noche el sonido no despierta, y capturas para el README
 
 - **Motivo:** de noche, la tele encendía la pantalla apagada cada pocos minutos (10 apagados y 10 encendidos). El usuario aprobó la opción 1: dentro de la franja nocturna, el sonido no enciende (REQ-PRE-04c).

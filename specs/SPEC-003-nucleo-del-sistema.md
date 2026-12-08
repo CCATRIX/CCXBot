@@ -17,8 +17,8 @@ Implementación: `main/` (arranque, `ui/`, `sound.c`, `power.c`, `console.c`, `f
 - **Referencia:** `esp32-s3-weather` (MIT) resolvió en esta misma placa la configuración del WiFi con QR y portal cautivo, los reintentos de conexión, la pantalla de ajustes y la navegación (`docs/ARCHITECTURE.md`, secciones «Wi-Fi setup», «Settings screen», «Pager», «Moves»). Lecciones que esta spec recoge:
   - mientras el modo de configuración está activo hay que **pausar los reintentos** del WiFi guardado, porque cambian de canal y el móvil no logra unirse;
   - la contraseña de la red de configuración debe ser **propia de cada dispositivo**, no una publicada;
-  - el desplazamiento de LVGL redibujando cada widget en cada fotograma iba a 10–15 fps; weather lo resolvió deslizando imágenes ya renderizadas.
-- **Servicios de hora verificados** el 2026-12-06: `hora.roa.es` y `minuto.roa.es` (Real Observatorio de la Armada, estrato 1) y `es.pool.ntp.org`. Como CCXBot debe funcionar en cualquier país, el servidor por defecto es el `pool.ntp.org` mundial.
+  - según su `docs/ARCHITECTURE.md`, el desplazamiento de LVGL redibujaba toda la pantalla en cada fotograma (~10 fps); weather lo resolvió deslizando imágenes ya renderizadas.
+- **Servicios de hora verificados** el 2026-12-06: `hora.roa.es` y `minuto.roa.es` (Real Observatorio de la Armada; estrato 1 según su respuesta NTP, comprobado de nuevo el 2026-12-08) y `es.pool.ntp.org`. Como CCXBot debe funcionar en cualquier país, el servidor por defecto es el `pool.ntp.org` mundial.
 - **Decisiones del usuario** que aplican: sin Bluetooth, fondo negro y colores de la SPEC-002, nombre CCXBot (ADR-004), etapa 1 sin backend pero preparada para la etapa 2.
 
 ## Requisitos
@@ -168,7 +168,7 @@ Funciona como en un móvil o un reloj: las notificaciones se acumulan, y si no l
 
 - **Tipografía** (2026-12-06, el usuario acepta la recomendación): **Space Grotesk** para la hora grande y los títulos e **IBM Plex Sans** para el resto de textos. Ambas tienen licencia SIL OFL 1.1: se convierten a fuentes de LVGL desde los TTF originales de sus autores, en 2–3 tamaños, con el rango ASCII + Latin-1, y su licencia se incluye en el repo. Se mide su peso en flash.
 - **Una spec para toda la fase 1**, en lugar de tres (sistema, navegación y WiFi y hora), porque las piezas son pequeñas y dependen unas de otras.
-- **El portal cautivo va en esta spec; Easy Connect (DPP), no.** Easy Connect solo funciona en Android 10+ y en weather fue la parte más delicada (canal, tiempos, asserts). Queda en Pendientes.
+- **El portal cautivo va en esta spec; Easy Connect (DPP), no.** En Android, Easy Connect necesita la versión 10 o superior (documentación de Android, comprobado el 2026-12-08). En weather necesitó varias correcciones, documentadas en su `CLAUDE.md` (canal de escucha y tiempos de espera). Queda en Pendientes.
 - **Sin página web de ajustes en la red de casa** (HTTPS con certificado propio) en esta spec. Brillo y volumen se ajustan en la pantalla; WiFi y zona horaria, en el portal. Si la fase 4 la necesita para la ubicación, se especifica allí.
 - **RTC PCF85063:** el BSP no lo cubre. Antes de implementarlo se busca un componente mantenido en el Registry de ESP. Si no lo hay, se escribe un driver mínimo propio en `components/rtc`, como en la PMU, con un ADR (ADR-005).
 - **Primero se prueba el desplazamiento nativo de LVGL 9.4** (REQ-SIS-12): esta spec solo tiene dos pantallas sencillas. La técnica de imágenes de weather se adopta solo si la medida no llega a 24 fps.
@@ -205,7 +205,7 @@ Funciona como en un móvil o un reloj: las notificaciones se acumulan, y si no l
 
   El margen se pedía para TLS, que puede ir en PSRAM. Se exige ≥ 80 KB en reposo y ≥ 30 KB de mínimo. ADR-006.
 - **2026-12-07 · REQ-SIS-38, modo de configuración de red**, aprobada por el usuario. Mientras está abierta la configuración (AP, DNS, portal y escaneo), el mínimo exigido baja a **≥ 15 KB**: medido, ~21 KB al abrirla y ~62 KB libres de forma estable. Ese modo no hace conexiones TLS.
-- **2026-12-07 · REQ-SIS-12, pantalla girada**, aprobada por el usuario. Con la pantalla girada 90° (SPEC-004, REQ-CAR-19), el giro se hace por software y la imagen se envía en franjas verticales estrechas. El giro por hardware del CO5300 deja una línea verde. Medido: deslizamiento a 14–18 fps (21–26 sin girar). El mínimo exigido pasa a **≥ 15 fps con la pantalla girada**. El usuario eligió aceptarlo antes que gastar ~30 KB de RAM interna en enviar cada trozo de una vez.
+- **2026-12-07 · REQ-SIS-12, pantalla girada**, aprobada por el usuario. Con la pantalla girada 90° (SPEC-004, REQ-CAR-19), el giro se hace por software y la imagen se envía en franjas verticales estrechas. En nuestras pruebas, el giro por hardware del CO5300 dejaba una línea verde. Medido: deslizamiento a 14–18 fps (21–26 sin girar). El mínimo exigido pasa a **≥ 15 fps con la pantalla girada**. El usuario eligió aceptarlo antes que gastar ~30 KB de RAM interna en enviar cada trozo de una vez.
 
 ## Pendientes
 

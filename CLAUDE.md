@@ -1,6 +1,6 @@
 # CLAUDE.md · CCXBot
 
-**CCXBot** (ADR-004; el repo se llamó `nexo` hasta el 2026-12-08). Proyecto **personal y experimental**, en un repo público. Firmware para la placa **Waveshare ESP32-S3-Touch-AMOLED-1.75**: ESP32-S3R8, pantalla AMOLED redonda de 466×466, táctil, PMU, IMU, RTC, audio y microSD. Se desarrolla con **SDD spec-anchored**. Remoto: `github.com/CCATRIX/CCXBot`. Responder y documentar en español.
+**CCXBot** (ADR-004; el repo se llamó `nexo` hasta el 2026-12-08). Proyecto **personal y experimental**, en un repo público. Firmware para la placa **Waveshare ESP32-S3-Touch-AMOLED-1.75**: ESP32-S3R8, pantalla AMOLED redonda de 466×466, táctil, PMU, IMU, RTC, audio y microSD. Se desarrolla con **SDD spec-anchored**. Repos: desarrollo en `github.com/CCATRIX/CCXBot-dev` (privado) y releases en `github.com/CCATRIX/CCXBot` (público); ver «Repos y releases». Responder y documentar en español.
 
 ## Estado
 
@@ -38,16 +38,25 @@ make -C tests/host               # tests en host de la lógica pura
 Pines, direcciones I2C y peculiaridades en **`docs/hardware.md`**. Leerlo antes de tocar cualquier periférico. Lo más crítico:
 
 - **Pantalla:** flush con coordenadas par/impar, gap de columna 6 y brillo por comando `0x51` (no hay PWM).
-- **Batería:** el AXP2101 necesita `disableTSPinMeasure()` o la carga falla.
+- **Batería:** el AXP2101 necesita `disableTSPinMeasure()`: según Waveshare, sin él la carga es anómala (sin comprobar, no hay batería).
 - **Audio:** GPIO46 (amplificador) es del BSP.
 
-## Repo público
+## Repos y releases
 
-Todo lo versionado es público. Fuera de git: `privado/` (la copia de la flash, que puede tener credenciales en NVS), `Photos-1-001/` (fotos personales), `repos-referencias/` y `Recursos/`. Nunca se publican recursos de otros autores sin licencia (las imágenes y sonidos del firmware original).
+- **`CCATRIX/CCXBot-dev`** (privado, remoto `origin`, rama local `main`): aquí va **todo el desarrollo**, commit a commit, hasta el próximo release. Es el historial completo.
+- **`CCATRIX/CCXBot`** (público, remoto `publico`, rama local `publico`): **solo recibe releases**. Cada release es **un único commit** con el estado del repo de desarrollo en ese momento, más su tag `vX.Y.Z` y el release de GitHub con el firmware compilado. Entre releases no se toca.
+- Publicar un release, solo cuando el usuario lo pida:
+  1. Subir `PROJECT_VER` en `CMakeLists.txt` y anotar el release en el diario, en `main`, y hacer push a `origin`.
+  2. Crear el commit único con el mismo árbol encima de la rama `publico`: `git commit-tree main^{tree} -p publico -m "CCXBot vX.Y.Z"`. Nunca se hace merge ni push de `main` al repo público, porque su historial no debe publicarse.
+  3. Subirlo a una rama `release/vX.Y.Z` del repo público y entrar a `main` con un pull request (las reglas de `main` lo exigen: sin borrado, sin push forzado, historial lineal y PR con aprobación; el administrador puede saltarse la aprobación).
+  4. Compilar desde un clon limpio del repo público, empaquetar (imagen completa, zip por partes con `flash_args`, instrucciones, licencias de terceros y `SHA256SUMS.txt`) y crear el release `vX.Y.Z` con `gh release create`.
+- El autor de los commits es el correo noreply de GitHub (`user.email` local de este repo), nunca el personal.
+
+Todo lo que llega al repo público es público. Fuera de git: `privado/` (la copia de la flash, que puede tener credenciales en NVS), `Photos-1-001/` (fotos personales), `repos-referencias/` y `Recursos/`. Nunca se publican recursos de otros autores sin licencia (las imágenes y sonidos del firmware original).
 
 ## Referencias (solo lectura, fuera de git)
 
-`repos-referencias/` (repo oficial de Waveshare, esp32-s3-weather, robot-face, serverMonitor) y `Recursos/` (esquemático, datasheet, TRM). Qué aprovechar de cada uno, licencias y commits: `docs/referencias.md`. **No se copia código de robot-face ni de serverMonitor, porque no tienen licencia.**
+`repos-referencias/` (repo oficial de Waveshare, esp32-s3-weather, robot-face, deskbot, serverMonitor) y `Recursos/` (esquemático, datasheet, TRM). Qué aprovechar de cada uno, licencias y commits: `docs/referencias.md`. **No se copia código de robot-face ni de serverMonitor, porque no tienen licencia.**
 
 ## Estructura
 

@@ -15,7 +15,7 @@ Implementación: `components/face` (`face_geom.c`, `face_brain.c` y `face_anim.c
   - feliz: arcos «^ ^»;
   - mareado: espirales que giran, con sonido al agitar la placa.
 - **Decisiones del usuario** que aplican:
-  - Se usan las expresiones del firmware original **rediseñadas con variaciones propias**: no son copia y no se reutilizan sus imágenes ni sus sonidos (otro autor, sin licencia; 2026-12-06).
+  - Se usan las expresiones del firmware original **rediseñadas con variaciones propias**: no son copia y no se reutilizan sus imágenes ni sus sonidos (autor desconocido y sin licencia conocida: solo tenemos el binario; 2026-12-06).
   - El sonido es nuevo y lo genera el propio firmware.
   - Fondo negro y naranja principal (SPEC-002): ojos #F28C28 (REQ-VIS-03) y reflejos blancos.
 - **Lo que deja la SPEC-003:**
@@ -26,7 +26,7 @@ Implementación: `components/face` (`face_geom.c`, `face_brain.c` y `face_anim.c
   - medida de fps con la orden `swipe`.
 
   Presupuesto de memoria de REQ-SIS-38: ≥ 80 KB internos en reposo y ≥ 30 KB de mínimo.
-- **Rendimiento medido:** un redibujado de pantalla completa cuesta unos 40 ms (25–27 fps al deslizar). La cara debe animarse **redibujando solo la zona de los ojos**, nunca la pantalla entera.
+- **Rendimiento medido:** un redibujado de pantalla completa cuesta unos 40 ms (deducido de los 25–27 fps medidos al deslizar). La cara debe animarse **redibujando solo la zona de los ojos**, nunca la pantalla entera.
 - **IMU:** QMI8658 en el bus I2C (0x6B). El BSP no lo cubre (`BSP_CAPS_IMU=0`). ADR-001 prevé el componente `waveshare/qmi8658`; antes de añadirlo se comprueba su licencia, y si no es compatible se escribe un driver mínimo propio, como con la PMU y el RTC (ADR-007 en ese caso).
 
 ## Requisitos
@@ -163,7 +163,7 @@ Cambios:
   - LVGL y el adaptador no se enteran, porque la pantalla es cuadrada.
   - El táctil intercambia ejes y refleja el eje Y en bruto. Se intercepta `esp_lcd_touch_new_i2c_cst9217`.
   - Se configura con `CCX_DISPLAY_ROTATION` en `main/config.h`, y la orden de consola `display` lo cambia en caliente.
-- **Por qué no por hardware:** el giro con el MADCTL del CO5300 (intercambio de filas y columnas, MV) dejaba una **línea verde** en un borde. No desaparecía cambiando el desfase (6 u 8) ni borrando toda la memoria del panel. El chip no lleva bien el MV (Arduino_GFX: «CO5300 does not support rotation»), y en su orientación de fábrica nunca aparece. Con el giro por software, el usuario confirmó que ya se ve bien (2026-12-07).
+- **Por qué no por hardware:** el giro con el MADCTL del CO5300 (intercambio de filas y columnas, MV) dejaba una **línea verde** en un borde. No desaparecía cambiando el desfase (6 u 8) ni borrando toda la memoria del panel. En su orientación de fábrica nunca aparece. No hemos aislado la causa; Arduino_GFX, en los ejemplos de Waveshare, comenta en `Arduino_CO5300.cpp`: «CO5300 does not support rotation». Con el giro por software, el usuario confirmó que ya se ve bien (2026-12-07).
 - **Historia:**
   - Primero se probó 180°: boca abajo, con la línea verde a la izquierda.
   - Luego 90° por hardware: bien orientado, pero con la línea abajo.
@@ -172,7 +172,7 @@ Cambios:
 - **Coste medido (2026-12-07):**
   - Animación de la cara: 35 fps.
   - **Deslizamiento entre pantallas: 14–18 fps**, frente a 21–26 sin girar. Las ventanas que se envían al panel pasan a ser franjas verticales estrechas, y cada trozo se envía en dos partes que no se solapan con el dibujo.
-  - **Memoria interna:** al enviar desde búferes propios aptos para DMA, el driver SPI ya no reserva búferes temporales. Queda **fija en 82 KB, con un mínimo de 50 KB**, frente a la oscilación entre 65 y 100 KB con mínimo de 32. Esto resuelve la cuestión de memoria de la enmienda 1.
+  - **Memoria interna:** al enviar desde búferes propios aptos para DMA, la RAM interna deja de oscilar (explicación probable, sin aislar: el driver SPI ya no tiene que copiar cada trozo a un búfer temporal apto para DMA). Queda **fija en 82 KB, con un mínimo de 50 KB**, frente a la oscilación entre 65 y 100 KB con mínimo de 32. Esto resuelve la cuestión de memoria de la enmienda 1.
   - El deslizamiento queda por debajo de los 24 fps de REQ-SIS-12. **Decisión del usuario (2026-12-07):** se acepta y REQ-SIS-12 pasa a ≥ 15 fps con la pantalla girada (enmienda en la SPEC-003).
 - **AC-CAR-12 (nuevo):** con el USB abajo, el texto de Estado, del Reloj y de Ajustes se lee derecho, no hay franjas en los bordes y los toques y gestos caen donde se tocan (deslizar desde arriba abre las notificaciones). Verificado por el usuario el 2026-12-07: la imagen sin línea y los deslizamientos en el sentido correcto.
 

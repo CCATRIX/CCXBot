@@ -6,9 +6,9 @@ Implementación: `components/weather` (lógica pura: análisis del pronóstico y
 ## Contexto
 
 - Es la **fase 4 («Clima»)** de la etapa 1 de `docs/vision.md`. Los servicios se eligieron y comprobaron el 2026-12-06 y se volvieron a comprobar el 2026-12-07:
-  - **Pronóstico: MET Norway** `locationforecast/2.0/compact`. Sin clave, mundial, unos 38 KB y 88 tramos: horarios las primeras ~60 h y luego cada 6 h, durante 10 días.
+  - **Pronóstico: MET Norway** `locationforecast/2.0/compact`. Sin clave, mundial, unos 38 KB y 88 tramos: horarios las primeras ~60 h y luego cada 6 h, hasta unos 9,5 días por delante (10 fechas de calendario; en el fixture del 2026-12-07, de 01:00 del día 7 a 12:00 del 16). MET Norway lo describe como «up to nine days».
     - Trae la cabecera `Expires` y admite `If-Modified-Since`.
-    - Condiciones de uso: **CC BY 4.0** (atribución obligatoria), **User-Agent identificativo**, como mucho 4 decimales en las coordenadas, no pedir antes de `Expires` y menos de 20 peticiones/s.
+    - Condiciones de uso (`api.met.no/doc/TermsOfService`, revisadas de nuevo el 2026-12-08): **CC BY 4.0** (atribución obligatoria), **User-Agent identificativo**, como mucho 4 decimales en las coordenadas, no pedir antes de `Expires` y menos de 20 peticiones/s.
   - **Avisos: Meteoalarm** (EUMETNET). Un feed Atom/CAP por país, sin clave, en unos 38 países europeos (España: unos 52 KB y 33 avisos el 2026-12-07). Licencia CC BY 4.0.
     - Cada entrada trae la zona (`EMMA_ID` y nombre), el evento, la severidad, el inicio, la caducidad y el identificador CAP. **No trae polígonos**, así que la zona no se puede deducir de las coordenadas sin descargar mapas.
 - **Referencia:** `esp32-s3-weather` (MIT) usa Open-Meteo y avisos de Canadá. De ahí se toman **solo lecciones**:
@@ -94,7 +94,7 @@ Implementación: `components/weather` (lógica pura: análisis del pronóstico y
 
 ## Decisiones
 
-- **Zona de avisos configurada a mano** (recomendación; revisión pendiente del usuario). Meteoalarm no da polígonos en el feed, y descargar los mapas de zonas o un documento CAP por aviso cuesta demasiada memoria y red. El código `EMMA_ID` se ve en la URL de meteoalarm.org al pulsar la zona.
+- **Zona de avisos configurada a mano** (recomendación; revisión pendiente del usuario). Meteoalarm no da polígonos en el feed, y descargar los mapas de zonas o un documento CAP por aviso costaría previsiblemente más memoria y red (no se ha medido). El código `EMMA_ID` de cada zona aparece en las entradas del feed.
 - **País deducido de la zona horaria** (recomendación): evita otro ajuste en el caso normal.
 - **Severidad → prioridad** como en REQ-CLI-07 (recomendación): el amarillo no hace sonar el aviso urgente.
 - **Sin calidad del aire ni radar** (como en la visión).

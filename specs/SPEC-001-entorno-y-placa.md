@@ -8,7 +8,7 @@ Implementación: `CMakeLists.txt`, `main/main.c`, `main/board_check.c`, `main/co
 - **Equipo:** Linux, solo con `/usr/bin/esptool`. **ESP-IDF no está instalado** y la placa no estaba conectada el 2026-12-06.
 - **Hardware:** ver `docs/hardware.md`.
 - **Stack decidido** (ADR-001): ESP-IDF 5.5.x, BSP oficial `waveshare/esp32_s3_touch_amoled_1_75` y LVGL 9.4.
-- **Validación de la referencia oficial:** el repo de Waveshare valida sus ejemplos con ESP-IDF **v5.5.5** y v6.0.2 (`.github/workflows/examples.yml`) y su firmware de fábrica con la v5.5.4.
+- **Validación de la referencia oficial:** la CI del repo de Waveshare compila sus ejemplos con ESP-IDF **v5.5.5** y v6.0.2 (`.github/workflows/examples.yml`; compila, no prueba en placa). Según su README, el firmware de fábrica (Brookesia) se mantiene con la v5.5.4.
 - **Lo que el BSP deja fuera:** la PMU (AXP2101) y el IMU. El ejemplo `01_AXP2101` usa una copia local de XPowersLib.
 
 Antes de especificar ninguna funcionalidad del producto hace falta una base que compile, flashee y demuestre que cada periférico responde. Esta spec es esa base y la primera evidencia de verificación.
@@ -22,7 +22,7 @@ Antes de especificar ninguna funcionalidad del producto hace falta una base que 
 - **REQ-BAS-03:** las dependencias deben declararse en `main/idf_component.yml`:
   - `waveshare/esp32_s3_touch_amoled_1_75` en la serie 3.0.x;
   - `lvgl/lvgl` 9.4.\*;
-  - ~~XPowersLib, para la PMU~~ (2026-12-06): sustituida por el driver mínimo propio `components/pmu`, porque XPowersLib no está publicada en el Registry (ADR-003).
+  - ~~XPowersLib, para la PMU~~ (2026-12-06): sustituida por el driver mínimo propio `components/pmu`, porque en el Registry no hay una versión publicada y mantenida de XPowersLib, solo una subida de terceros sin versiones (ADR-003).
   
   El `dependencies.lock` resultante se versiona.
 
@@ -92,7 +92,7 @@ Antes de especificar ninguna funcionalidad del producto hace falta una base que 
 
 ## Pendientes
 
-- ~~Confirmar la variante de la placa~~ (2026-12-06): -B, sin GNSS (ver `docs/pendientes.md`).
+- ~~Confirmar la variante de la placa~~ (2026-12-06): probablemente -B (con carcasa y sin GNSS; deducido, no hay SKU a la vista). Ver `docs/pendientes.md`.
 - AC-BAS-08 con batería: cuando se conecte una LiPo.
 - El usuario tiene que pertenecer al grupo `dialout` para acceder a `/dev/ttyACM0`.
 

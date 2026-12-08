@@ -4,7 +4,7 @@ Estado: Aceptada (2026-12-06, decisión del usuario)
 
 ## Contexto
 
-`repos-referencias/` contiene 4 repos con su propio `.git`, y `Recursos/` contiene los PDF de la placa y del ESP32-S3. Versionarlos dentro de este repo duplicaría historiales, haría el repo pesado y mezclaría licencias ajenas, dos de ellas sin licencia.
+`repos-referencias/` contiene 5 repos con su propio `.git` (4 al aceptar este ADR; `deskbot` se añadió el 2026-12-07), y `Recursos/` contiene los PDF de la placa y del ESP32-S3. Versionarlos dentro de este repo duplicaría historiales, haría el repo pesado y mezclaría licencias ajenas, dos de ellas sin licencia.
 
 ## Decisión
 

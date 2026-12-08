@@ -20,7 +20,7 @@ Además, el BSP 3.0.2 dibuja en búferes de **PSRAM** de 466×50 px y crea el bu
 
 ## Opciones
 
-1. **DMA directo desde PSRAM** (`psram_dma_direct` de `esp_lcd`). Se probó: `DMA TX underflow`, porque la PSRAM no sostiene el bus QSPI a 40 MHz mientras LVGL dibuja. Descartada.
+1. **DMA directo desde PSRAM** (`psram_dma_direct` de `esp_lcd`). Se probó: `DMA TX underflow`. Hipótesis, sin medir: la PSRAM no sostiene el bus QSPI a 40 MHz mientras LVGL dibuja. Descartada.
 2. **Copiar el BSP a `components/` y modificarlo.** Habría que mantener una bifurcación del BSP. Descartada mientras haya alternativa.
 3. **Interceptar con `-Wl,--wrap=spi_bus_initialize`** solo para el bus de la pantalla y limitar la transferencia a 10 filas (~9 KB). El driver de `esp_lcd` ya sabe partir los envíos en trozos. `CONFIG_BSP_LCD_TRANS_QUEUE_DEPTH=3` limita los trozos en vuelo. **Elegida.**
 

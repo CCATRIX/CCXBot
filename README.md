@@ -43,7 +43,7 @@ Sin tocar la pantalla, a los 60 s se vuelve a la cara.
 | `bored` | Tras 5 min sin interacción |
 | `sleepy` | Tras 15 min sin interacción, con el brillo bajado |
 
-Los ojos siguen la inclinación de la placa. Un punto de color arriba avisa de que hay notificaciones sin leer. Ningún píxel se queda fijo más de un minuto, para cuidar la AMOLED.
+Los ojos siguen la inclinación de la placa. Un punto de color arriba avisa de que hay notificaciones sin leer. Para cuidar la AMOLED, la cara no se queda quieta: los ojos parpadean y se mueven, y toda la cara se desplaza unos píxeles cada 2 min (está en la spec; no se ha medido el tiempo que cada píxel pasa encendido).
 
 ## Presencia y noche
 
@@ -113,19 +113,19 @@ Todo lo que hace CCXBot sale de lo que trae esta placa, sin añadir nada más qu
 |---|---|---|
 | SoC | ESP32-S3R8: 2 núcleos a 240 MHz, Wi-Fi y BLE, **8 MB de PSRAM** | Todo el firmware. La PSRAM guarda la memoria de LVGL y las descargas del tiempo |
 | Flash | 16 MB | Firmware, ajustes, notificaciones guardadas y caché del tiempo |
-| Pantalla | AMOLED 1,75" de 466×466, CO5300 por QSPI | Las pantallas y la cara. El negro real de la AMOLED no gasta: la cara es naranja sobre negro |
+| Pantalla | AMOLED 1,75" de 466×466, CO5300 por QSPI | Las pantallas y la cara. En una AMOLED el negro es el píxel apagado, así que la cara es naranja sobre negro |
 | Táctil | CST9217 | Navegar, despertar y hacer reaccionar a la cara |
 | IMU | QMI8658 | Los ojos siguen la inclinación, agitarla marea a la cara y moverla la despierta |
 | Micrófonos | ES7210 (dos micrófonos) | Despertar con la voz. Solo mide el nivel |
 | Audio | ES8311 y amplificador | Tonos de notificación y del pomodoro, y el sonido de mareo, generados en el firmware |
 | RTC | PCF85063 | La hora se mantiene sin red |
-| PMU | AXP2101 | Batería LiPo opcional: carga, nivel y aviso de batería baja |
+| PMU | AXP2101 | Batería LiPo opcional: carga, nivel y aviso de batería baja (aún sin probar con batería) |
 | microSD | SDMMC | Todavía no se usa |
 | USB-C | USB nativo | Flashear y la consola |
 
 ### Cuerpo o carcasa
 
-La placa puede ir con la carcasa de Waveshare o dentro de un cuerpo impreso en 3D. En mercados de impresión 3D como MakerWorld, Printables, Thingiverse o Cults3D hay varias opciones para esta placa, gratuitas y de pago.
+La placa puede ir con la carcasa de Waveshare o dentro de un cuerpo impreso en 3D. Los modelos 3D se pueden buscar en mercados como MakerWorld, Printables, Thingiverse o Cults3D.
 
 Más detalles:
 - [`docs/hardware.md`](docs/hardware.md): pines, direcciones I2C y peculiaridades encontradas al desarrollar (en español).
