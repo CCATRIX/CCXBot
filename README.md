@@ -111,6 +111,10 @@ Todo lo que hace CCXBot sale de lo que trae esta placa, sin añadir nada más qu
 | microSD | SDMMC | Todavía no se usa |
 | USB-C | USB nativo | Flashear y la consola |
 
+### Cuerpo o carcasa
+
+La placa puede ir con la carcasa de Waveshare o dentro de un cuerpo impreso en 3D. En mercados de impresión 3D como MakerWorld, Printables, Thingiverse o Cults3D hay varias opciones para esta placa, gratuitas y de pago.
+
 Más detalles:
 - [`docs/hardware.md`](docs/hardware.md): pines, direcciones I2C y peculiaridades encontradas al desarrollar (en español).
 - [Página del producto en Waveshare](https://www.waveshare.com/product/esp32-s3-touch-amoled-1.75.htm) y su [repo oficial con ejemplos y esquemático](https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75).

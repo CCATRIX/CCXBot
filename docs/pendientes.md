@@ -41,6 +41,7 @@ Ver `docs/vision.md`: etapa 1 (fases 0–5, sin backend) y después etapa 2 (bac
 
 - [x] Repo renombrado en GitHub a `CCATRIX/CCXBot` por el usuario (2026-12-08); remoto local, User-Agent del clima, README y CLAUDE.md actualizados.
 - [ ] Renombrar la carpeta local `nexo` → `ccxbot`.
+- [x] Dos repos (2026-12-08): `CCATRIX/CCXBot` empieza en un único commit limpio para publicarlo, y `CCATRIX/CCXBot-dev` (privado) guarda el historial completo. Hacer público `CCXBot` lo decide el usuario.
 - [x] Firmware: `project(ccxbot)` y texto «CCXBot» en pantalla (REQ-SIS-01). Comentarios y documentos renombrados a CCXBot el 2026-12-08; `nexo` queda solo en lo histórico (la carpeta local sigue siendo `nexo`).
 - [ ] Palabra de activación por voz (apodo corto), en la spec del asistente.
 

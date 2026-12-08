@@ -111,6 +111,10 @@ Everything CCXBot does comes from what this board already has. The only addition
 | microSD | SDMMC | Not used yet |
 | USB-C | Native USB | Flashing and the console |
 
+### Body or case
+
+The board can use the Waveshare case or sit inside a 3D-printed body. 3D-printing marketplaces such as MakerWorld, Printables, Thingiverse or Cults3D offer several options for this board, both free and paid.
+
 More details:
 - [`docs/hardware.md`](docs/hardware.md): pins, I2C addresses and quirks found during development (in Spanish).
 - [Waveshare product page](https://www.waveshare.com/product/esp32-s3-touch-amoled-1.75.htm) and the [official repo with examples and schematic](https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75).
