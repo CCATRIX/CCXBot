@@ -1,0 +1,10 @@
+## CCXBot · dependencias (REQ-BAS-03). Versiones fijadas también en dependencies.lock (REQ-CON-09).
+dependencies:
+  idf: ">=5.5,<6.0"
+  # BSP oficial de Waveshare: I2C, pantalla CO5300, táctil CST9217, TCA9554, códecs, SD (ADR-001)
+  waveshare/esp32_s3_touch_amoled_1_75:
+    version: "3.0.*"
+  # LVGL 9.4 (ADR-001)
+  lvgl/lvgl:
+    version: "9.4.*"
+    public: true

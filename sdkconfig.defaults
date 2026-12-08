@@ -1,0 +1,95 @@
+# CCXBot · sdkconfig.defaults (REQ-BAS-04, SPEC-003). Cada opción lleva su porqué (REQ-CON-06).
+# Base: repos-referencias/ESP32-S3-Touch-AMOLED-1.75/examples/esp-idf/02_lvgl_demo_v9, sin sus demos.
+
+# --- Flash y particiones ---
+# Flash externa de 16 MB en modo QIO (docs/hardware.md; leído con esptool el 2026-12-06)
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+# Tabla propia con OTA, storage y coredump (REQ-BAS-05)
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# --- CPU, cachés y RTOS ---
+# Máxima frecuencia: el render de LVGL por software la necesita
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+# Cachés grandes: mejoran mucho el render desde PSRAM (valores de la referencia oficial)
+CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB=y
+CONFIG_ESP32S3_DATA_CACHE_64KB=y
+CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
+# Tick de 1 ms: temporización fina para LVGL y la entrada táctil
+CONFIG_FREERTOS_HZ=1000
+# Optimización por rendimiento, como la referencia
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+
+# --- PSRAM octal de 8 MB integrada (ESP32-S3R8) ---
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+# Ejecutar código y rodata desde PSRAM: libera flash y caché (referencia oficial)
+CONFIG_SPIRAM_XIP_FROM_PSRAM=y
+
+# --- Consola ---
+# Log por el USB nativo (USB Serial/JTAG): es el único puerto conectado al USB-C
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# --- Diagnóstico ---
+# El último fallo se guarda en la partición coredump (REQ-BAS-04)
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
+
+# --- LVGL 9 ---
+# LVGL usa las funciones de cadena de la libc; su memoria la da main/lvgl_mem.c (en PSRAM, REQ-SIS-38)
+CONFIG_LV_USE_CLIB_STRING=y
+CONFIG_LV_USE_CLIB_SPRINTF=y
+CONFIG_LV_OS_FREERTOS=y
+# Refresco cada 15 ms (~66 fps como máximo)
+CONFIG_LV_DEF_REFR_PERIOD=15
+# Dos unidades de dibujo: usa los dos núcleos
+CONFIG_LV_DRAW_SW_DRAW_UNIT_CNT=2
+# Montserrat 14 y 20 solo como respaldo de los símbolos (LV_SYMBOL_*): el texto usa las fuentes propias de
+# main/fonts (REQ-SIS-14)
+CONFIG_LV_FONT_MONTSERRAT_14=y
+CONFIG_LV_FONT_MONTSERRAT_20=y
+# Heap de LVGL en PSRAM (main/lvgl_mem.c, REQ-SIS-38)
+CONFIG_LV_USE_CUSTOM_MALLOC=y
+# Como mucho tres trozos de pantalla en vuelo, cada uno con su búfer DMA interno de ~9 KB (main/display_bus.c, ADR-006)
+CONFIG_BSP_LCD_TRANS_QUEUE_DEPTH=3
+# QR de la red de configuración (REQ-SIS-16)
+CONFIG_LV_USE_QRCODE=y
+# Captura de la pantalla activa para la orden «snap» de la consola (REQ-CLI-13)
+CONFIG_LV_USE_SNAPSHOT=y
+
+# --- Radio ---
+# Sin Bluetooth: decisión del usuario del 2026-12-06 (REQ-SIS-03)
+# CONFIG_BT_ENABLED is not set
+# Búferes de WiFi y LWIP en PSRAM cuando se pueda: deja RAM interna para TLS en las fases 4 y 6 (REQ-SIS-38)
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+# Menos búferes estáticos de WiFi (RAM interna): con 16+16 la red se llevaba ~105 KB en modo AP+STA (REQ-SIS-38).
+# Los dinámicos van a PSRAM. Suficiente para un dispositivo que solo hace peticiones pequeñas.
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=8
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=16
+CONFIG_ESP_WIFI_STATIC_TX_BUFFER_NUM=8
+# El código del WiFi fuera de IRAM: en el S3, IRAM y DRAM comparten memoria y estas optimizaciones costaban ~27 KB de
+# heap interno. El rendimiento del WiFi no importa en un dispositivo que hace pocas peticiones (REQ-SIS-38).
+# CONFIG_ESP_WIFI_IRAM_OPT is not set
+# CONFIG_ESP_WIFI_RX_IRAM_OPT is not set
+
+# --- Clima: HTTPS (SPEC-006) ---
+# mbedTLS reserva en PSRAM: cada sesión TLS pide ~40 KB (búferes de 16 KB de entrada y salida y certificados) y la
+# RAM interna mínima debe seguir ≥ 30 KB durante las descargas (REQ-CLI-11, REQ-SIS-38). Lección de esp32-s3-weather.
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+
+# --- Hora ---
+# Servidor NTP de los ajustes más el respaldo (REQ-SIS-21)
+CONFIG_LWIP_SNTP_MAX_SERVERS=2
+
+# --- Portal de configuración ---
+# Los navegadores de los móviles envían cabeceras largas; con 512 B el portal respondía 431 (REQ-SIS-16)
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+
+# --- Tareas ---
+# app_main inicializa pantalla, WiFi y almacenamiento: la pila por defecto (3,5 KB) se queda corta (SPEC-003)
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+# Tarea de eventos del sistema: los manejadores de WiFi (fin de escaneo, conexión) corren en ella y sus 2,3 KB se
+# desbordaron al terminar el primer escaneo del portal (2026-12-06)
+CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=3584

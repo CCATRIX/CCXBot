@@ -1,0 +1,17 @@
+# CCXBot · tabla de particiones para la flash de 16 MB (REQ-BAS-05)
+# Dos slots OTA para poder actualizar sin reparticionar y con rollback (REQ-CON-10).
+# Name,   Type, SubType,  Offset,   Size
+# Ajustes y credenciales (REQ-CON-05).
+nvs,      data, nvs,      0x9000,   0x6000,
+# Qué slot OTA arranca.
+otadata,  data, ota,      0xf000,   0x2000,
+# Calibración de radio.
+phy_init, data, phy,      0x11000,  0x1000,
+# Aplicación, slot A.
+ota_0,    app,  ota_0,    0x20000,  4M,
+# Aplicación, slot B.
+ota_1,    app,  ota_1,    0x420000, 4M,
+# Datos de la aplicación (FAT o LittleFS, se decidirá en su spec).
+storage,  data, fat,      0x820000, 0x7C0000,
+# Último fallo, para diagnóstico.
+coredump, data, coredump, 0xFE0000, 128K,
