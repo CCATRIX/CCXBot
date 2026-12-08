@@ -58,6 +58,18 @@ The eyes follow the tilt of the board. A colored dot at the top shows there are 
 - **Time:** synced by NTP and kept in the RTC, so it survives without a network. The time zone is chosen in Settings.
 - **Notifications:** three priorities (information, warning and urgent), each with its own color, banner, tone and face reaction. They are stored in flash, so they survive a restart, and are listed in the notification center.
 
+## Install without building
+
+[Releases](https://github.com/CCATRIX/CCXBot/releases) has the firmware ready to flash with [esptool](https://github.com/espressif/esptool):
+
+```bash
+pip install esptool
+# First install: full image at 0x0 (erases saved settings)
+esptool.py --chip esp32s3 -b 460800 write_flash 0x0 ccxbot-vX.Y.Z-full.bin
+# Update: from the unzipped folder (keeps saved settings)
+esptool.py --chip esp32s3 -b 460800 write_flash @flash_args
+```
+
 ## Build and flash
 
 Requires ESP-IDF **v5.5.5**:

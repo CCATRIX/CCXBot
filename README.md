@@ -58,6 +58,18 @@ Los ojos siguen la inclinación de la placa. Un punto de color arriba avisa de q
 - **Hora:** se sincroniza por NTP y se guarda en el RTC, así que la mantiene sin red. La zona horaria se elige en Ajustes.
 - **Notificaciones:** tienen tres prioridades (información, aviso y urgente), cada una con su color, su banner, su tono y su reacción de la cara. Se guardan en la flash, así que sobreviven a un reinicio, y se consultan en el centro de notificaciones.
 
+## Instalar sin compilar
+
+En [Releases](https://github.com/CCATRIX/CCXBot/releases) está el firmware listo para flashear con [esptool](https://github.com/espressif/esptool):
+
+```bash
+pip install esptool
+# Primera instalación: imagen completa en 0x0 (borra los ajustes guardados)
+esptool.py --chip esp32s3 -b 460800 write_flash 0x0 ccxbot-vX.Y.Z-full.bin
+# Actualizar: desde la carpeta del .zip (conserva los ajustes)
+esptool.py --chip esp32s3 -b 460800 write_flash @flash_args
+```
+
 ## Compilar y flashear
 
 Requiere ESP-IDF **v5.5.5**:
